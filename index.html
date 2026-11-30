@@ -68,6 +68,11 @@ const CONFIG = {
      예) "455708056085122598": "★ 1순위 — 이 느낌으로 상담 예정", */
   PIN_MEMOS: {
   },
+
+  /* 인스타그램 게시물 (섹션 slug 별). 링크만 넣거나 { url, memo } 형태로 메모를 붙일 수 있습니다.
+     예) "bouquet": [ "https://www.instagram.com/p/XXXX/", { url: "https://www.instagram.com/p/YYYY/", memo: "이 색감" } ], */
+  INSTAGRAM: {
+  },
 };
 </script>
 <style>
@@ -118,6 +123,12 @@ const CONFIG = {
     .pin { margin-bottom: 8px; border-radius: 8px; }
     header { padding: 48px 20px 28px; }
   }
+  .ig-head { margin: 22px 0 10px; font-size: 13px; color: var(--muted); letter-spacing: .05em; }
+  .ig { display: grid; grid-template-columns: repeat(auto-fill, minmax(326px, 1fr)); gap: 14px; align-items: start; }
+  .ig-item { min-width: 0; }
+  .ig-item .instagram-media { margin: 0 !important; min-width: 0 !important; width: 100% !important; max-width: 540px !important; }
+  .ig-item .m { font-size: 13px; background: var(--card); border-left: 3px solid var(--accent); padding: 6px 10px; margin-bottom: 6px; white-space: pre-line; }
+  @media (max-width: 400px) { .ig { grid-template-columns: 1fr; } }
   .status { color: var(--muted); font-size: 13px; padding: 20px 0; }
   .more { display: inline-block; margin-top: 4px; font-size: 13px; color: var(--accent); }
   .skeleton { height: 220px; border-radius: 10px; background: linear-gradient(90deg,#eee8e0 0%,#f5f0ea 50%,#eee8e0 100%);
@@ -170,6 +181,23 @@ const CONFIG = {
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const idOf = (s) => "s-" + s.slug.replace(/[^a-z0-9]+/gi, "-");
 
+  // Instagram embeds (official embed.js; no login or API key needed)
+  const igItems = (slug) => ((C.INSTAGRAM || {})[slug] || [])
+    .map((x) => (typeof x === "string" ? { url: x } : x))
+    .map((x) => { const m = String(x.url || "").match(/instagram\.com\/(?:[^/]+\/)?(p|reel|tv)\/([A-Za-z0-9_-]+)/);
+                  return m ? { kind: m[1], code: m[2], memo: x.memo || "" } : null; })
+    .filter(Boolean);
+  let hasIG = false;
+  function igBlock(s) {
+    const items = igItems(s.slug); if (!items.length) return "";
+    hasIG = true;
+    return `<div class="ig-head">INSTAGRAM</div><div class="ig">` + items.map((it) => `
+      <div class="ig-item">${it.memo ? `<div class="m">${esc(it.memo)}</div>` : ""}
+        <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/${it.kind}/${esc(it.code)}/?utm_source=ig_embed" data-instgrm-version="14">
+          <a href="https://www.instagram.com/${it.kind}/${esc(it.code)}/" target="_blank" rel="noopener">Instagram에서 보기</a>
+        </blockquote></div>`).join("") + `</div>`;
+  }
+
   // Build skeleton sections + nav
   const nav = $("#nav"), main = $("#main");
   C.SECTIONS.forEach((s) => {
@@ -180,8 +208,11 @@ const CONFIG = {
           <span class="count" data-c="${idOf(s)}"></span></div>
         ${s.memo ? `<div class="memo">${esc(s.memo)}</div>` : ""}
         <div class="grid" data-g="${idOf(s)}">${'<div class="skeleton"></div>'.repeat(4)}</div>
+        ${igBlock(s)}
       </section>`);
   });
+
+  if (hasIG) { const sc = document.createElement("script"); sc.async = true; sc.src = "https://www.instagram.com/embed.js"; document.body.appendChild(sc); }
 
   // JSONP loader — the same public endpoint Pinterest's official board widget uses
   let seq = 0;
