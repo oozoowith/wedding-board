@@ -74,7 +74,6 @@ const CONFIG = {
   INSTAGRAM: {
     "venue": [
       "https://www.instagram.com/p/Ddyo83wEzVk/",
-      "https://www.instagram.com/p/DQCVjcbEu6-/",
       "https://www.instagram.com/p/DcDu3SXEzrL/",
       "https://www.instagram.com/p/Cwed-MyydMC/",
       "https://www.instagram.com/p/DelvHMYk5qb/",
@@ -218,8 +217,9 @@ const CONFIG = {
         <div class="sec-head"><h2>${esc(s.title)}</h2><span class="en">${esc(s.en || "")}</span>
           <span class="count" data-c="${idOf(s)}"></span></div>
         ${s.memo ? `<div class="memo">${esc(s.memo)}</div>` : ""}
-        <div class="grid" data-g="${idOf(s)}">${'<div class="skeleton"></div>'.repeat(4)}</div>
         ${igBlock(s)}
+        ${igItems(s.slug).length ? `<div class="ig-head" style="margin-top:32px">PINTEREST</div>` : ""}
+        <div class="grid" data-g="${idOf(s)}">${'<div class="skeleton"></div>'.repeat(4)}</div>
       </section>`);
   });
 
