@@ -23,6 +23,8 @@ const CONFIG = {
   intro: "준비하면서 모으고 있는 레퍼런스입니다. 사진을 누르면 크게 볼 수 있어요.",
 
   SECTIONS: [
+    /* 핀터레스트에 주소가 parents 인 섹션을 만들면 사진도 자동으로 함께 표시됩니다. */
+    { slug: "parents",      title: "혼주",            en: "Parents" },
     { slug: "venue",        title: "웨딩홀",          en: "Venue",
       memo: [
         "전체적인 무드를 보여주기 위한 보드로, 꽃의 볼륨이나 실제 식장 배치와는 차이가 있습니다.",
@@ -62,8 +64,6 @@ const CONFIG = {
         "· 하객용: 웰컴 드링크, 부채·양산 등 비치 고려 중",
         "· 이벤트: 필름카메라 등 소소한 하객 이벤트 고민 중",
       ].join("\n") },
-    /* 핀터레스트에 주소가 parents 인 섹션을 만들면 사진도 자동으로 함께 표시됩니다. */
-    { slug: "parents",      title: "혼주",            en: "Parents" },
   ],
 
   /* 핀별 메모 (선택). 핀 ID는 페이지 주소 끝에 #edit 를 붙여 열면 사진마다 표시됩니다.
@@ -307,6 +307,22 @@ const CONFIG = {
     b.remove();
     if (window.instgrm) window.instgrm.Embeds.process();
   });
+
+  // 위쪽 사진·인스타그램이 늦게 로드되며 섹션이 밀려도, 사용자가 직접 움직이기 전까지 목표 섹션에 맞춰 둔다
+  let anchor = null, anchorTimer = 0;
+  const align = () => { if (anchor) window.scrollTo({ top: anchor.getBoundingClientRect().top + scrollY - 72, behavior: "instant" }); };
+  const release = () => { anchor = null; clearTimeout(anchorTimer); };
+  function holdAt(hash) {
+    release();
+    anchor = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
+    if (anchor) anchorTimer = setTimeout(release, 20000);
+  }
+  ["touchstart", "wheel", "pointerdown", "keydown"].forEach((ev) => addEventListener(ev, release, { passive: true }));
+  nav.addEventListener("click", (e) => { const a = e.target.closest("a"); if (a) holdAt(a.hash); });
+  addEventListener("hashchange", () => holdAt(location.hash));
+  if ("ResizeObserver" in window) new ResizeObserver(align).observe(main);
+  holdAt(location.hash);
+  if (anchor) { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; align(); addEventListener("load", align); }
 
   if (hasIG) { const sc = document.createElement("script"); sc.async = true; sc.src = "https://www.instagram.com/embed.js"; document.body.appendChild(sc); }
 
