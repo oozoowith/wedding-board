@@ -73,7 +73,7 @@ const CONFIG = {
 
   /* 인스타그램 게시물 (섹션 slug 별). 링크만 넣거나 { url, memo } 형태로 메모를 붙일 수 있습니다.
      예) "bouquet": [ "https://www.instagram.com/p/XXXX/", { url: "https://www.instagram.com/p/YYYY/", memo: "이 색감" } ],
-     · 한 섹션 안에서 나누려면 { group: "양장", posts: [ ... ] } 형태로 묶습니다 (그룹마다 4개만 먼저 보이고 나머지는 더 보기).
+     · 한 섹션 안에서 나누려면 { group: "양장", posts: [ ... ] } 형태로 묶습니다.
      · 외부 표시가 막혀 "링크가 깨졌다"고 나오는 게시물은 { url: "...", link: true } → 링크 카드로,
        { url: "...", image: "images/파일명.jpg" } → 저장소에 올린 사진으로 표시됩니다 (누르면 게시물로 이동). */
   INSTAGRAM: {
@@ -197,8 +197,6 @@ const CONFIG = {
               background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
   .ig-photo img { display: block; width: 100%; height: auto; }
   .ig-photo span { display: block; padding: 12px 16px; }
-  .ig-more { display: block; width: 100%; min-height: 44px; margin-top: 14px; font: inherit; font-size: 14px; color: var(--accent);
-             background: var(--card); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
   @media (max-width: 400px) { .ig { grid-template-columns: 1fr; } }
   .status { color: var(--muted); font-size: 13px; padding: 20px 0; }
   .more { display: inline-block; margin-top: 4px; font-size: 13px; color: var(--accent); }
@@ -264,7 +262,6 @@ const CONFIG = {
       ...all.filter((x) => x.group).map((x) => ({ name: x.group, items: igParse(x.posts || []) }))].filter((g) => g.items.length);
   };
   const igItems = (slug) => igGroups(slug).flatMap((g) => g.items);
-  const IG_FIRST = 4;
   let hasIG = false;
   function igCard(it) {
     const url = `https://www.instagram.com/${it.kind}/${esc(it.code)}/`;
@@ -278,12 +275,9 @@ const CONFIG = {
   function igBlock(s) {
     const groups = igGroups(s.slug); if (!groups.length) return "";
     hasIG = true;
-    return `<div class="ig-head">INSTAGRAM</div>` + groups.map((g, gi) => {
-      const n = g.name ? IG_FIRST : g.items.length, rest = g.items.length - n;
-      return (g.name ? `<h3 class="ig-group">${esc(g.name)}<span>${g.items.length}</span></h3>` : "") +
-        `<div class="ig">${g.items.slice(0, n).map(igCard).join("")}</div>` +
-        (rest > 0 ? `<button class="ig-more" data-slug="${esc(s.slug)}" data-gi="${gi}">${esc(g.name)} ${rest}개 더 보기</button>` : "");
-    }).join("");
+    return `<div class="ig-head">INSTAGRAM</div>` + groups.map((g) =>
+      (g.name ? `<h3 class="ig-group">${esc(g.name)}<span>${g.items.length}</span></h3>` : "") +
+      `<div class="ig">${g.items.map(igCard).join("")}</div>`).join("");
   }
 
   // Build skeleton sections + nav
@@ -301,13 +295,6 @@ const CONFIG = {
       </section>`);
   });
 
-  main.addEventListener("click", (e) => {
-    const b = e.target.closest(".ig-more"); if (!b) return;
-    b.previousElementSibling.insertAdjacentHTML("beforeend", igGroups(b.dataset.slug)[+b.dataset.gi].items.slice(IG_FIRST).map(igCard).join(""));
-    b.remove();
-    if (window.instgrm) window.instgrm.Embeds.process();
-  });
-
   // 위쪽 사진·인스타그램이 늦게 로드되며 섹션이 밀려도, 사용자가 직접 움직이기 전까지 목표 섹션에 맞춰 둔다
   let anchor = null, anchorTimer = 0;
   const align = () => { if (anchor) window.scrollTo({ top: anchor.getBoundingClientRect().top + scrollY - 72, behavior: "instant" }); };
@@ -315,7 +302,7 @@ const CONFIG = {
   function holdAt(hash) {
     release();
     anchor = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
-    if (anchor) anchorTimer = setTimeout(release, 20000);
+    if (anchor) anchorTimer = setTimeout(release, 40000);
   }
   ["touchstart", "wheel", "pointerdown", "keydown"].forEach((ev) => addEventListener(ev, release, { passive: true }));
   nav.addEventListener("click", (e) => { const a = e.target.closest("a"); if (a) holdAt(a.hash); });
