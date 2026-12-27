@@ -45,6 +45,8 @@ const CONFIG = {
         "· 소재: 실크 선호",
         "· 라인: 슬림 라인보다 A라인 위주",
       ].join("\n") },
+    /* 핀터레스트에 주소가 parents 인 섹션을 만들면 사진도 자동으로 함께 표시됩니다. */
+    { slug: "parents",      title: "혼주",            en: "Parents" },
     { slug: "hair+makeup",  title: "헤어 · 메이크업",   en: "Hair & Makeup",
       memo: [
         "· 메이크업: 뽀얀 톤업 메이크업보다 배우 메이크업처럼 깔끔하게 연출 희망",
@@ -81,6 +83,8 @@ const CONFIG = {
     ],
     "snap-outdoor": [
       "https://www.instagram.com/p/Dcz-g4MGsZZ/",
+    ],
+    "parents": [
     ],
   },
 };
@@ -218,7 +222,7 @@ const CONFIG = {
           <span class="count" data-c="${idOf(s)}"></span></div>
         ${s.memo ? `<div class="memo">${esc(s.memo)}</div>` : ""}
         ${igBlock(s)}
-        ${igItems(s.slug).length ? `<div class="ig-head" style="margin-top:32px">PINTEREST</div>` : ""}
+        ${igItems(s.slug).length ? `<div class="ig-head" data-h="${idOf(s)}" style="margin-top:32px">PINTEREST</div>` : ""}
         <div class="grid" data-g="${idOf(s)}">${'<div class="skeleton"></div>'.repeat(4)}</div>
       </section>`);
   });
@@ -248,6 +252,9 @@ const CONFIG = {
     sectionPins[id] = pins;
     main.querySelector(`[data-c="${id}"]`).textContent = pins.length ? `${pins.length}장` : "";
     nav.querySelector(`[data-n="${id}"]`).textContent = pins.length || "";
+    if (!pins.length && igItems(s.slug).length) { // 인스타그램만 있는 섹션
+      main.querySelector(`[data-h="${id}"]`).remove(); g.remove(); return;
+    }
     if (!pins.length) { g.outerHTML = `<div class="status">아직 사진이 없어요.</div>`; return; }
     g.innerHTML = pins.map((p, i) => {
       const img = p.images["564x"] || p.images["236x"];
@@ -274,6 +281,7 @@ const CONFIG = {
   Promise.all(C.SECTIONS.map((s) =>
     jsonp(`https://widgets.pinterest.com/v3/pidgets/sections/${C.user}/${C.board}/${encodeURIComponent(s.slug).replace(/%2B/g, "+")}/pins/`)
       .then((r) => {
+        if (/couldn't find this board section/i.test(r.message || "")) return render(s, []); // 핀터레스트에 아직 없는 섹션
         if (r.status !== "success" || !r.data) throw new Error(r.message || "bad");
         render(s, (r.data.pins || []).filter((p) => p.images));
       })
