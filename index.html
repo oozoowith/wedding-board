@@ -74,7 +74,8 @@ const CONFIG = {
   /* 인스타그램 게시물 (섹션 slug 별). 링크만 넣거나 { url, memo } 형태로 메모를 붙일 수 있습니다.
      예) "bouquet": [ "https://www.instagram.com/p/XXXX/", { url: "https://www.instagram.com/p/YYYY/", memo: "이 색감" } ],
      · 한 섹션 안에서 나누려면 { group: "양장", posts: [ ... ] } 형태로 묶습니다 (그룹마다 4개만 먼저 보이고 나머지는 더 보기).
-     · 외부 표시가 막혀 "링크가 깨졌다"고 나오는 게시물은 { url: "...", link: true } → 링크 카드로 표시됩니다. */
+     · 외부 표시가 막혀 "링크가 깨졌다"고 나오는 게시물은 { url: "...", link: true } → 링크 카드로,
+       { url: "...", image: "images/파일명.jpg" } → 저장소에 올린 사진으로 표시됩니다 (누르면 게시물로 이동). */
   INSTAGRAM: {
     "venue": [
       "https://www.instagram.com/p/Ddyo83wEzVk/",
@@ -88,6 +89,11 @@ const CONFIG = {
     ],
     "parents": [
       { group: "양장", posts: [
+        { url: "https://www.instagram.com/p/DGfKy6FSoGo/", image: "images/DGfKy6FSoGo.jpg", by: "@reehue_official" },
+        { url: "https://www.instagram.com/p/DGoyo3vSKzP/", image: "images/DGoyo3vSKzP.jpg", by: "@reehue_official" },
+        { url: "https://www.instagram.com/p/DJLTc8fycAx/", image: "images/DJLTc8fycAx.jpg", by: "@reehue_official" },
+        { url: "https://www.instagram.com/p/DhEnYiVSkg3/", image: "images/DhEnYiVSkg3.jpg", by: "@reehue_official" },
+        { url: "https://www.instagram.com/p/DhEn26hybtE/", image: "images/DhEn26hybtE.jpg", by: "@reehue_official" },
         "https://www.instagram.com/p/DWVHsB0jhty/",
         "https://www.instagram.com/p/DW0wXCwjtRw/",
         "https://www.instagram.com/p/DHcKBktvsYV/",
@@ -122,14 +128,9 @@ const CONFIG = {
         "https://www.instagram.com/p/DK9PRssPayP/",
       ] },
       { group: "분류 확인 필요", posts: [
-        { url: "https://www.instagram.com/p/DGfKy6FSoGo/", link: true },
-        { url: "https://www.instagram.com/p/DGoyo3vSKzP/", link: true },
         { url: "https://www.instagram.com/reel/DIVh2qoh2cs/", link: true },
         { url: "https://www.instagram.com/reel/DJJEoo9SLp-/", link: true },
-        { url: "https://www.instagram.com/p/DJLTc8fycAx/", link: true },
         { url: "https://www.instagram.com/reel/DfT-tAIJNZX/", link: true },
-        { url: "https://www.instagram.com/p/DhEnYiVSkg3/", link: true },
-        { url: "https://www.instagram.com/p/DhEn26hybtE/", link: true },
       ] },
     ],
   },
@@ -192,6 +193,10 @@ const CONFIG = {
   .ig-group span { color: var(--muted); font-size: 13px; font-weight: 300; margin-left: 6px; }
   .ig-link { display: block; padding: 14px 16px; font-size: 14px; color: var(--accent); text-decoration: none;
              background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  .ig-photo { display: block; max-width: 540px; overflow: hidden; font-size: 14px; color: var(--accent); text-decoration: none;
+              background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  .ig-photo img { display: block; width: 100%; height: auto; }
+  .ig-photo span { display: block; padding: 12px 16px; }
   .ig-more { display: block; width: 100%; min-height: 44px; margin-top: 14px; font: inherit; font-size: 14px; color: var(--accent);
              background: var(--card); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
   @media (max-width: 400px) { .ig { grid-template-columns: 1fr; } }
@@ -251,7 +256,7 @@ const CONFIG = {
   const igParse = (list) => list
     .map((x) => (typeof x === "string" ? { url: x } : x))
     .map((x) => { const m = String(x.url || "").match(/instagram\.com\/(?:[^/]+\/)?(p|reel|tv)\/([A-Za-z0-9_-]+)/);
-                  return m ? { kind: m[1], code: m[2], memo: x.memo || "", link: !!x.link } : null; })
+                  return m ? { kind: m[1], code: m[2], memo: x.memo || "", link: !!x.link, image: x.image || "", by: x.by || "" } : null; })
     .filter(Boolean);
   const igGroups = (slug) => { // plain posts first, then { group, posts }
     const all = (C.INSTAGRAM || {})[slug] || [];
@@ -265,7 +270,7 @@ const CONFIG = {
     const url = `https://www.instagram.com/${it.kind}/${esc(it.code)}/`;
     return `
       <div class="ig-item">${it.memo ? `<div class="m">${esc(it.memo)}</div>` : ""}
-        ${it.link ? `<a class="ig-link" href="${url}" target="_blank" rel="noopener">Instagram에서 보기 ↗</a>` : `
+        ${it.image ? `<a class="ig-photo" href="${url}" target="_blank" rel="noopener"><img src="${esc(it.image)}" loading="lazy" alt="인스타그램 게시물 사진"><span>${it.by ? esc(it.by) + " · " : ""}Instagram에서 보기 ↗</span></a>` : it.link ? `<a class="ig-link" href="${url}" target="_blank" rel="noopener">Instagram에서 보기 ↗</a>` : `
         <blockquote class="instagram-media" data-instgrm-permalink="${url}?utm_source=ig_embed" data-instgrm-version="14">
           <a href="${url}" target="_blank" rel="noopener">Instagram에서 보기</a>
         </blockquote>`}</div>`;
