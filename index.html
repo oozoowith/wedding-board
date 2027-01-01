@@ -23,11 +23,8 @@ const CONFIG = {
   intro: "준비하면서 모으고 있는 레퍼런스입니다. 사진을 누르면 크게 볼 수 있어요.",
 
   SECTIONS: [
-    /* 핀터레스트에 주소가 parents 인 섹션을 만들면 사진도 자동으로 함께 표시됩니다. */
-    { slug: "parents",      title: "혼주",            en: "Parents" },
     { slug: "snap-outdoor", title: "야외 스냅",        en: "Snap · Outdoor",
       memo: [
-        "· 스튜디오 촬영 대신 야외 스냅으로 진행 희망",
         "· 구성: 장소 2곳 중 1곳에서는 드레스 + 수트 촬영, 1곳에서는 캐주얼 촬영 희망",
       ].join("\n"),
       /* 화면을 반으로 나눠 표시. 핀 ID는 주소 끝에 #edit 를 붙여 열면 보입니다. 여기 없는 새 핀은 두 칸 아래에 표시됩니다. */
@@ -79,6 +76,8 @@ const CONFIG = {
         "· 하객용: 웰컴 드링크, 부채·양산 등 비치 고려 중",
         "· 이벤트: 필름카메라 등 소소한 하객 이벤트 고민 중",
       ].join("\n") },
+    /* 핀터레스트에 주소가 parents 인 섹션을 만들면 사진도 자동으로 함께 표시됩니다. */
+    { slug: "parents",      title: "혼주",            en: "Parents" },
   ],
 
   /* 핀별 메모 (선택). 핀 ID는 페이지 주소 끝에 #edit 를 붙여 열면 사진마다 표시됩니다.
@@ -98,9 +97,6 @@ const CONFIG = {
       "https://www.instagram.com/p/DelvHMYk5qb/",
       "https://www.instagram.com/p/Dd9AwwPTx0P/",
       "https://www.instagram.com/p/DbpADEPznZ4/",
-    ],
-    "snap-outdoor": [
-      "https://www.instagram.com/p/Dcz-g4MGsZZ/",
     ],
     "parents": [
       { group: "한복", posts: [
