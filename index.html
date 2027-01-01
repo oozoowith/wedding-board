@@ -25,6 +25,16 @@ const CONFIG = {
   SECTIONS: [
     /* 핀터레스트에 주소가 parents 인 섹션을 만들면 사진도 자동으로 함께 표시됩니다. */
     { slug: "parents",      title: "혼주",            en: "Parents" },
+    { slug: "snap-outdoor", title: "야외 스냅",        en: "Snap · Outdoor",
+      memo: [
+        "· 스튜디오 촬영 대신 야외 스냅으로 진행 희망",
+        "· 무드: 아래 사진 중 캐주얼한 무드로 진행할 가능성 높음",
+      ].join("\n") },
+    { slug: "bouquet",      title: "부케",            en: "Bouquet",
+      memo: [
+        "· 스타일: 약간 길게 떨어지는 내추럴 스타일 희망",
+        "· 컬러: 그린 + 화이트 조합에 포인트 컬러 1가지 정도",
+      ].join("\n") },
     { slug: "venue",        title: "웨딩홀",          en: "Venue",
       memo: [
         "전체적인 무드를 보여주기 위한 보드로, 꽃의 볼륨이나 실제 식장 배치와는 차이가 있습니다.",
@@ -36,11 +46,6 @@ const CONFIG = {
         "· 피로연장 테이블 꽃장식: 예산 확인 후 결정",
         "· 이외 사항은 상담 후 결정",
       ].join("\n") },
-    { slug: "snap-outdoor", title: "야외 스냅",        en: "Snap · Outdoor",
-      memo: [
-        "· 스튜디오 촬영 대신 야외 스냅으로 진행 희망",
-        "· 무드: 아래 사진 중 캐주얼한 무드로 진행할 가능성 높음",
-      ].join("\n") },
     { slug: "dress",        title: "드레스",          en: "Dress",
       memo: [
         "· 스타일: 클래식하고 깔끔한 스타일 희망",
@@ -51,11 +56,6 @@ const CONFIG = {
       memo: [
         "· 메이크업: 뽀얀 톤업 메이크업보다 배우 메이크업처럼 깔끔하게 연출 희망",
         "· 헤어: 단발을 생각했으나, 헤어 변형을 위해 조금 더 기를지 고민 중",
-      ].join("\n") },
-    { slug: "bouquet",      title: "부케",            en: "Bouquet",
-      memo: [
-        "· 스타일: 약간 길게 떨어지는 내추럴 스타일 희망",
-        "· 컬러: 그린 + 화이트 조합에 포인트 컬러 1가지 정도",
       ].join("\n") },
     { slug: "props",        title: "소품",            en: "Props",
       memo: [
@@ -73,7 +73,7 @@ const CONFIG = {
 
   /* 인스타그램 게시물 (섹션 slug 별). 링크만 넣거나 { url, memo } 형태로 메모를 붙일 수 있습니다.
      예) "bouquet": [ "https://www.instagram.com/p/XXXX/", { url: "https://www.instagram.com/p/YYYY/", memo: "이 색감" } ],
-     · 한 섹션 안에서 나누려면 { group: "양장", posts: [ ... ] } 형태로 묶습니다.
+     · 한 섹션 안에서 나누려면 { group: "양장", posts: [ ... ] } 형태로 묶습니다. fold: true 를 넣으면 접힌 상태로 시작합니다.
      · 외부 표시가 막혀 "링크가 깨졌다"고 나오는 게시물은 { url: "...", link: true } → 링크 카드로,
        { url: "...", image: "images/파일명.jpg" } → 저장소에 올린 사진으로 표시됩니다 (누르면 게시물로 이동). */
   INSTAGRAM: {
@@ -88,21 +88,6 @@ const CONFIG = {
       "https://www.instagram.com/p/Dcz-g4MGsZZ/",
     ],
     "parents": [
-      { group: "양장", posts: [
-        { url: "https://www.instagram.com/p/DGfKy6FSoGo/", image: "images/DGfKy6FSoGo.jpg", by: "@reehue_official" },
-        { url: "https://www.instagram.com/p/DGoyo3vSKzP/", image: "images/DGoyo3vSKzP.jpg", by: "@reehue_official" },
-        { url: "https://www.instagram.com/p/DJLTc8fycAx/", image: "images/DJLTc8fycAx.jpg", by: "@reehue_official" },
-        { url: "https://www.instagram.com/p/DhEnYiVSkg3/", image: "images/DhEnYiVSkg3.jpg", by: "@reehue_official" },
-        { url: "https://www.instagram.com/p/DhEn26hybtE/", image: "images/DhEn26hybtE.jpg", by: "@reehue_official" },
-        "https://www.instagram.com/p/DWVHsB0jhty/",
-        "https://www.instagram.com/p/DW0wXCwjtRw/",
-        "https://www.instagram.com/p/DHcKBktvsYV/",
-        "https://www.instagram.com/reel/DDWLmnSJm_R/",
-        "https://www.instagram.com/reel/CsnDncCLWxE/",
-        "https://www.instagram.com/reel/Da4ve4pPSKE/",
-        "https://www.instagram.com/p/Dgjrv0zGN6R/",
-        "https://www.instagram.com/reel/DgzDp17SVbX/",
-      ] },
       { group: "한복", posts: [
         "https://www.instagram.com/p/DJfrNSfhjLB/",
         "https://www.instagram.com/p/DJqPIpSJ2aN/",
@@ -127,10 +112,20 @@ const CONFIG = {
         "https://www.instagram.com/p/DMy8mWEPe77/",
         "https://www.instagram.com/p/DK9PRssPayP/",
       ] },
-      { group: "분류 확인 필요", posts: [
-        { url: "https://www.instagram.com/reel/DIVh2qoh2cs/", link: true },
-        { url: "https://www.instagram.com/reel/DJJEoo9SLp-/", link: true },
-        { url: "https://www.instagram.com/reel/DfT-tAIJNZX/", link: true },
+      { group: "양장", fold: true, posts: [
+        { url: "https://www.instagram.com/p/DGfKy6FSoGo/", image: "images/DGfKy6FSoGo.jpg", by: "@reehue_official" },
+        { url: "https://www.instagram.com/p/DGoyo3vSKzP/", image: "images/DGoyo3vSKzP.jpg", by: "@reehue_official" },
+        { url: "https://www.instagram.com/p/DJLTc8fycAx/", image: "images/DJLTc8fycAx.jpg", by: "@reehue_official" },
+        { url: "https://www.instagram.com/p/DhEnYiVSkg3/", image: "images/DhEnYiVSkg3.jpg", by: "@reehue_official" },
+        { url: "https://www.instagram.com/p/DhEn26hybtE/", image: "images/DhEn26hybtE.jpg", by: "@reehue_official" },
+        "https://www.instagram.com/p/DWVHsB0jhty/",
+        "https://www.instagram.com/p/DW0wXCwjtRw/",
+        "https://www.instagram.com/p/DHcKBktvsYV/",
+        "https://www.instagram.com/reel/DDWLmnSJm_R/",
+        "https://www.instagram.com/reel/CsnDncCLWxE/",
+        "https://www.instagram.com/reel/Da4ve4pPSKE/",
+        "https://www.instagram.com/p/Dgjrv0zGN6R/",
+        "https://www.instagram.com/reel/DgzDp17SVbX/",
       ] },
     ],
   },
@@ -191,6 +186,14 @@ const CONFIG = {
   .ig-item .m { font-size: 13px; background: var(--card); border-left: 3px solid var(--accent); padding: 6px 10px; margin-bottom: 6px; white-space: pre-line; }
   .ig-group { font-weight: 500; font-size: 17px; margin: 28px 0 12px; }
   .ig-group span { color: var(--muted); font-size: 13px; font-weight: 300; margin-left: 6px; }
+  .ig-fold { margin-top: 14px; }
+  .ig-fold summary { display: flex; align-items: center; min-height: 48px; padding: 0 16px; cursor: pointer; list-style: none;
+                     background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  .ig-fold summary::-webkit-details-marker { display: none; }
+  .ig-fold summary::after { content: "펼치기 ▾"; margin-left: auto; font-size: 13px; color: var(--accent); }
+  .ig-fold[open] summary { margin-bottom: 14px; }
+  .ig-fold[open] summary::after { content: "접기 ▴"; }
+  .ig-fold .ig-group { margin: 0; }
   .ig-link { display: block; padding: 14px 16px; font-size: 14px; color: var(--accent); text-decoration: none;
              background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
   .ig-photo { display: block; max-width: 540px; overflow: hidden; font-size: 14px; color: var(--accent); text-decoration: none;
@@ -259,7 +262,7 @@ const CONFIG = {
   const igGroups = (slug) => { // plain posts first, then { group, posts }
     const all = (C.INSTAGRAM || {})[slug] || [];
     return [{ name: "", items: igParse(all.filter((x) => !x.group)) },
-      ...all.filter((x) => x.group).map((x) => ({ name: x.group, items: igParse(x.posts || []) }))].filter((g) => g.items.length);
+      ...all.filter((x) => x.group).map((x) => ({ name: x.group, fold: !!x.fold, items: igParse(x.posts || []) }))].filter((g) => g.items.length);
   };
   const igItems = (slug) => igGroups(slug).flatMap((g) => g.items);
   let hasIG = false;
@@ -275,9 +278,12 @@ const CONFIG = {
   function igBlock(s) {
     const groups = igGroups(s.slug); if (!groups.length) return "";
     hasIG = true;
-    return `<div class="ig-head">INSTAGRAM</div>` + groups.map((g) =>
-      (g.name ? `<h3 class="ig-group">${esc(g.name)}<span>${g.items.length}</span></h3>` : "") +
-      `<div class="ig">${g.items.map(igCard).join("")}</div>`).join("");
+    return `<div class="ig-head">INSTAGRAM</div>` + groups.map((g, gi) => {
+      const title = `<h3 class="ig-group">${esc(g.name)}<span>${g.items.length}</span></h3>`;
+      return g.fold
+        ? `<details class="ig-fold" data-slug="${esc(s.slug)}" data-gi="${gi}"><summary>${title}</summary><div class="ig"></div></details>`
+        : (g.name ? title : "") + `<div class="ig">${g.items.map(igCard).join("")}</div>`;
+    }).join("");
   }
 
   // Build skeleton sections + nav
@@ -294,6 +300,13 @@ const CONFIG = {
         <div class="grid" data-g="${idOf(s)}">${'<div class="skeleton"></div>'.repeat(4)}</div>
       </section>`);
   });
+
+  // 접힌 그룹은 처음 펼칠 때 게시물을 불러온다
+  main.querySelectorAll(".ig-fold").forEach((d) => d.addEventListener("toggle", () => {
+    const box = d.querySelector(".ig"); if (!d.open || box.children.length) return;
+    box.innerHTML = igGroups(d.dataset.slug)[+d.dataset.gi].items.map(igCard).join("");
+    if (window.instgrm) window.instgrm.Embeds.process();
+  }));
 
   // 위쪽 사진·인스타그램이 늦게 로드되며 섹션이 밀려도, 사용자가 직접 움직이기 전까지 목표 섹션에 맞춰 둔다
   let anchor = null, anchorTimer = 0;
