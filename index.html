@@ -29,7 +29,22 @@ const CONFIG = {
       memo: [
         "· 스튜디오 촬영 대신 야외 스냅으로 진행 희망",
         "· 구성: 장소 2곳 중 1곳에서는 드레스 + 수트 촬영, 1곳에서는 캐주얼 촬영 희망",
-      ].join("\n") },
+      ].join("\n"),
+      /* 화면을 반으로 나눠 표시. 핀 ID는 주소 끝에 #edit 를 붙여 열면 보입니다. 여기 없는 새 핀은 두 칸 아래에 표시됩니다. */
+      split: [
+        { title: "드레스 + 수트", pins: [
+          "455708056085521035", "455708056085521009", "455708056085122585", "455708056083111953",
+          "455708056083111949", "455708056083111947", "455708056083111941", "455708056085087167",
+          "455708056085087165", "455708056085087124", "455708056085087164", "455708056085087122",
+          "455708056085087129",
+        ] },
+        { title: "캐주얼", pins: [
+          "455708056085521036", "455708056085521034", "455708056085521026", "455708056085521021",
+          "455708056085521019", "455708056085521017", "455708056085521013", "455708056085520968",
+          "455708056085520965", "455708056085520967", "455708056085520963", "455708056085520964",
+          "455708056085520966", "455708056085520962", "455708056085087152", "455708056085088845",
+        ] },
+      ] },
     { slug: "bouquet",      title: "부케",            en: "Bouquet",
       memo: [
         "· 스타일: 약간 길게 떨어지는 내추럴 스타일 희망",
@@ -178,6 +193,17 @@ const CONFIG = {
     .grid { columns: 2; column-gap: 8px; }
     .pin { margin-bottom: 8px; border-radius: 8px; }
     header { padding: 48px 20px 28px; }
+  }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 14px; }
+  .split > div { min-width: 0; }
+  .split > div + div { border-left: 1px solid var(--line); padding-left: 24px; }
+  .split .grid { columns: 2; }
+  .split-head { font-weight: 500; font-size: 16px; margin: 0; white-space: nowrap; }
+  .split-head span { color: var(--muted); font-size: 13px; font-weight: 300; margin-left: 6px; }
+  @media (max-width: 600px) {
+    .split { gap: 10px; }
+    .split > div + div { padding-left: 10px; }
+    .split .grid { columns: 1; }
   }
   .ig-head { margin: 22px 0 10px; font-size: 13px; color: var(--muted); letter-spacing: .05em; }
   .ig { display: grid; grid-template-columns: repeat(auto-fill, minmax(326px, 1fr)); gap: 14px; align-items: start; }
@@ -346,6 +372,12 @@ const CONFIG = {
 
   function render(s, pins) {
     const id = idOf(s), g = main.querySelector(`[data-g="${id}"]`);
+    let cols = [];
+    if (s.split) { // 칸별 순서로 다시 정렬해 크게 보기에서도 같은 순서로 넘어가게 한다
+      cols = s.split.map((c) => ({ title: c.title, pins: pins.filter((p) => c.pins.includes(String(p.id))) }));
+      const used = new Set(cols.flatMap((c) => c.pins));
+      pins = [...used, ...pins.filter((p) => !used.has(p))];
+    }
     sectionPins[id] = pins;
     main.querySelector(`[data-c="${id}"]`).textContent = pins.length ? `${pins.length}장` : "";
     nav.querySelector(`[data-n="${id}"]`).textContent = pins.length || "";
@@ -353,7 +385,7 @@ const CONFIG = {
       main.querySelector(`[data-h="${id}"]`).remove(); g.remove(); return;
     }
     if (!pins.length) { g.outerHTML = `<div class="status">아직 사진이 없어요.</div>`; return; }
-    g.innerHTML = pins.map((p, i) => {
+    const cards = pins.map((p, i) => {
       const img = p.images["564x"] || p.images["236x"];
       const w = img.width, h = img.height;
       const memo = C.PIN_MEMOS[p.id];
@@ -362,7 +394,14 @@ const CONFIG = {
         ${memo ? `<span class="tag">${esc(memo.split("\n")[0])}</span>` : ""}
         ${EDIT ? `<span class="pid">${esc(p.id)}</span>` : ""}
       </button>`;
-    }).join("");
+    });
+    if (cols.length) {
+      let n = 0;
+      g.className = "";
+      g.innerHTML = `<div class="split">` + cols.map((c) => `<div><h3 class="split-head">${esc(c.title)}<span>${c.pins.length}</span></h3>
+        <div class="grid">${cards.slice(n, (n += c.pins.length)).join("")}</div></div>`).join("") + `</div>` +
+        (n < cards.length ? `<div class="grid">${cards.slice(n).join("")}</div>` : "");
+    } else g.innerHTML = cards.join("");
     if (pins.length >= 50) {
       g.insertAdjacentHTML("afterend",
         `<a class="more" target="_blank" rel="noopener" href="${boardURL}${encodeURIComponent(s.slug).replace(/%2B/g, "+")}/">최근 50장만 표시됩니다 · 전체 보기 →</a>`);
